@@ -119,8 +119,6 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
-export default router;
-
 // Logout (stateless) - endpoint included for clients that want to notify the server
 router.post('/logout', requireAuth, async (req, res) => {
   // For stateless JWTs there's nothing to revoke here by default.

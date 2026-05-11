@@ -1,5 +1,12 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+console.log('🔗 API Configuration:', {
+  VITE_API_URL: import.meta.env.VITE_API_URL,
+  API_BASE_URL,
+  isDev: import.meta.env.DEV,
+  isProd: import.meta.env.PROD
+});
+
 export const apiRequest = async (path, options = {}) => {
   const token = localStorage.getItem('token');
   const headers = {
@@ -11,16 +18,51 @@ export const apiRequest = async (path, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers
+  const fullUrl = `${API_BASE_URL}${path}`;
+  
+  console.log('📤 API Request:', {
+    url: fullUrl,
+    method: options.method || 'GET',
+    headers: { ...headers, Authorization: headers.Authorization ? '***' : undefined },
+    body: options.body ? JSON.parse(options.body) : null
   });
 
-  const payload = await response.json().catch(() => ({}));
+  try {
+    const response = await fetch(fullUrl, {
+      ...options,
+      headers
+    });
 
-  if (!response.ok) {
-    throw new Error(payload.message || 'Request failed');
+    console.log('📥 API Response:', {
+      url: fullUrl,
+      status: response.status,
+      statusText: response.statusText,
+      headers: Object.fromEntries(response.headers.entries())
+    });
+
+    const payload = await response.json().catch(() => ({}));
+
+    console.log('📦 Response Body:', payload);
+
+    if (!response.ok) {
+      const errorMsg = payload.message || 'Request failed';
+      console.error('❌ API Error:', {
+        url: fullUrl,
+        status: response.status,
+        message: errorMsg
+      });
+      throw new Error(errorMsg);
+    }
+
+    console.log('✅ Request Success');
+    return payload;
+  } catch (error) {
+    console.error('💥 Fetch Error:', {
+      url: fullUrl,
+      error: error.message,
+      name: error.name,
+      stack: error.stack
+    });
+    throw error;
   }
-
-  return payload;
 };

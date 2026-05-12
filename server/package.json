@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "build": "node -e \"console.log('No server build step')\"",
+    "build": "node -e \"process.exit(0)\"",
     "check-db": "node src/scripts/checkDb.js"
   },
   "dependencies": {
